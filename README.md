@@ -204,3 +204,128 @@ exakte offizielle Commit-IDs festgelegt, Tokenrechte nur contents:read, keine
 Secrets, keine Artefakt-/Cache-Uploads und keine produktiven Server. Diese Suite
 ersetzt keine Browser-/Android-/Medien-/Signierprüfung. Laufresultate:
 [GitHub Actions](https://github.com/Leterel/project-04-sofafunk/actions/workflows/node-tests.yml).
+
+## Langfristige Produktvision (Planung, noch nicht implementiert)
+
+Dieses Projekt soll sich langfristig zu einer modularen, transparenten und
+plattformübergreifenden Kommunikationsplattform entwickeln. Die folgenden
+Punkte sind eine Produktvision und keine Aussage über bereits vorhandene
+Funktionen. Der aktuelle Implementierungsstand und seine nachgewiesenen
+Grenzen stehen in den Abschnitten oben sowie in [PROGRESS.md](PROGRESS.md).
+
+### Produktprinzipien
+
+- **Zuverlässigkeit vor Effekten:** Verbindungen, Wiederherstellung nach
+  Netzwerkwechseln, verständliche Fehlerzustände und dauerhaft gespeicherte
+  Benutzereinstellungen haben Vorrang vor kosmetischen Extras.
+- **Benutzerkontrolle:** Nutzer sollen Geräte, Daten, Audioverarbeitung,
+  Oberfläche und Hosting möglichst selbst kontrollieren können.
+- **Transparenz statt Black Box:** Technische Vorgänge und Datenflüsse sollen
+  nachvollziehbar und verständlich dargestellt werden.
+- **Einfachheit mit optionaler Tiefe:** Ein einfacher Modus für den Alltag und
+  ein Expertenmodus mit detaillierten Einstellungen und Diagnosedaten.
+- **Qualität der Interaktion vor Engagement-Zahlen:** Die Software soll
+  sinnvolle Kommunikation ermöglichen, nicht künstlich Bildschirmzeit,
+  Kontaktzahlen oder Aktivität maximieren.
+- **Wartbarkeit:** Verständlicher, modularer und gut getesteter Code für
+  menschliche Entwickler und KI-gestützte Entwicklungswerkzeuge. Zusätzliche
+  Sprachen und Abhängigkeiten nur, wenn sie einen klaren technischen Nutzen
+  haben.
+
+### Langfristige Plattform- und Funktionsziele
+
+- Zielplattformen: Windows, macOS, Linux, FreeBSD, Android, iOS und Webbrowser.
+  Jede Plattform muss separat auf Funktion, Bedienbarkeit und Performance
+  geprüft werden; Unterstützung gilt erst nach einem entsprechenden Nachweis.
+- Sprach- und Videoanrufe, mehrere gleichzeitige Bildschirmfreigaben und die
+  Möglichkeit, dieselbe Unterhaltung auf mehreren eigenen Geräten zu nutzen
+  oder zwischen Geräten zu wechseln.
+- Flexible, skalierbare und anpassbare Fenster, Panels und Arbeitsbereiche.
+- Optional selbst gehosteter Betrieb und ein betreibbarer Cloud-Dienst.
+- Erweiterbarkeit über dokumentierte APIs, Bots, Plugins und Skripting.
+- Community- und Kontaktfunktionen, die zwischen bloßen Kontakten und
+  tatsächlich gepflegten sozialen Beziehungen unterscheiden, ohne
+  Interaktionspflichten oder künstliche Freundschafts-Scores.
+
+### Audio- und Videotransparenz
+
+Audio soll nicht als undurchsichtige Black Box behandelt werden. Langfristig
+sollen Nutzer den Signalweg von der Quelle bis zum Empfänger nachvollziehen und
+kontrollieren können. Dazu gehören:
+
+- Auswahl und Routing von Mikrofonen, Ausgabegeräten, Systemaudio und
+  virtuellen Audiogeräten sowie unabhängige Lautstärkeregelung.
+- Sichtbare und konfigurierbare Verarbeitung wie Rauschunterdrückung,
+  Echokompensation und automatische Pegelregelung.
+- Pegelanzeigen, Clipping-Hinweise, Monitoring und Loopback-Tests.
+- Sichtbare technische Daten wie Codec, Bitrate, Sample-Rate, Kanalzahl,
+  Latenz, Jitter und Paketverlust, soweit verfügbar.
+- Bewusste Unterstützung hochwertiger Stereo- und Musikübertragung.
+- Ein allgemeines **„Statistics for Nerds“**-Panel für Audio, Video,
+  Verbindung, Serverpfad, Netzwerk und Ressourcenverbrauch.
+
+### Datenschutz und Datenkontrolle
+
+Die Anwendung soll erklären, welche Daten sie verarbeitet, zu welchem Zweck,
+wohin sie übertragen werden und wie lange sie gespeichert bleiben. Server-
+und Client-Verhalten, Protokollierung und Vertrauensgrenzen sollen dokumentiert
+sein. Diagnosedaten sollen möglichst datensparsam sein; sensible Informationen
+und Zugangsdaten dürfen nicht versehentlich offengelegt werden.
+
+### Oberfläche und Anpassbarkeit
+
+- Frei konfigurierbare Farben, Farbpaletten, Schriften, Themes und Skins.
+- Eigene Hintergründe und Texturen, einschließlich gekachelter Bildmuster.
+- Verschiebbare, skalierbare und andockbare Panels sowie anpassbare Layouts
+  und Tastenkürzel.
+- Import und Export von Einstellungen, Themes und Audio-Profilen.
+- Themes sollen sicher begrenzt sein und nicht ohne ausdrückliche Entscheidung
+  beliebigen ausführbaren Code ausführen.
+
+### Offene Entwicklung und Support
+
+- GitHub Issues, Roadmap, Changelog und bekannte Probleme sollen den
+  Entwicklungsstand nachvollziehbar machen.
+- Fehlerberichte sollen nach Möglichkeit mit Reproduktion, Priorität,
+  Pull Request, Commit und Release verknüpft werden.
+- Ein geschlossenes Ticket gilt nicht automatisch als gelöstes Problem.
+- Sicherheitslücken und persönliche Daten benötigen einen vertraulichen
+  Meldeweg; andere Entwicklungsdiskussionen sollen möglichst öffentlich sein.
+- Support soll Probleme verständlich beantworten und ihre Lösung verfolgen,
+  statt nur Vorgänge zu schließen.
+
+Leitgedanke: **Public by default, private when necessary, accountable always.**
+
+### Geschäftsmodell
+
+Angestrebt wird ein nachhaltiges Freemium-Modell: grundlegende Kommunikation,
+Sicherheit und Zuverlässigkeit sollen nicht künstlich verschlechtert werden,
+um ein Abonnement zu erzwingen. Bezahlte Angebote sollen zusätzlichen,
+klar erkennbaren Mehrwert finanzieren. Eine mögliche Positionierung lautet:
+**Your conversations. Your software. Your rules.**
+
+### Architektur und Technologie
+
+Die konkrete Technologieauswahl ist offen. Programmiersprachen und Frameworks
+sollen nach Wartbarkeit, Plattformunterstützung, Sicherheit, Performance und
+Entwicklerproduktivität ausgewählt werden. Rust ist eine zu evaluierende
+Option für geeignete Kernkomponenten, aber noch keine festgelegte Entscheidung.
+Insbesondere FreeBSD, mobile Plattformen und Browser müssen in technischen
+Prototypen berücksichtigt werden, bevor eine gemeinsame Architektur zugesagt
+wird.
+
+### Markenname
+
+„SofaFunk“ ist derzeit der Repository- und Arbeitsname, aber noch keine
+endgültige Markenentscheidung. „ViMe“ und „ViMi“ wurden als Namensideen
+diskutiert; beide sind unverbindlich und müssen vor kommerzieller Nutzung
+hinsichtlich Marken, Domains und bestehender Produkte geprüft werden.
+
+### Umsetzungshinweis
+
+Diese Vision ist bewusst langfristig. Vor einer Umsetzung müssen die Ziele mit
+dem vorhandenen Code, den bestehenden Tests und den verfügbaren Ressourcen
+abgeglichen werden. Zuerst werden ein kleiner, zuverlässiger Funktionsumfang
+und messbare Qualitätskriterien festgelegt. Neue Funktionen dürfen bestehende
+Verbindungs-, Sicherheits- und Abbruchtests nicht regressieren.
+
