@@ -329,3 +329,12 @@ abgeglichen werden. Zuerst werden ein kleiner, zuverlässiger Funktionsumfang
 und messbare Qualitätskriterien festgelegt. Neue Funktionen dürfen bestehende
 Verbindungs-, Sicherheits- und Abbruchtests nicht regressieren.
 
+## Dokumentationsabgleich (12.12.2026)
+
+**Repository-Zweck:** Projekt 04 · SofaFunk — Kommunikationsprototyp für Textchat, Audio, Video und Bildschirmfreigabe auf Windows/Linux; eigener Server erforderlich.
+
+**Erfasste Sprachen:** Dockerfile, Shell, JavaScript, HTML, PowerShell, Batchfile. Der Dateibaum enthält 66 Dateien. Dies ist eine Bestandsaufnahme, kein Build- oder Laufzeitnachweis.
+
+**Plattformen:** Die oben dokumentierten Ziele und Einschränkungen bleiben maßgeblich; keine pauschale Flutter-Migration oder zusätzliche Plattformfreigabe.
+
+**Website/Hosting:** Keine Homepage in den Repository-Metadaten eingetragen; bestehende Hosting-Angaben oben bleiben maßgeblich.
