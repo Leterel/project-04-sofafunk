@@ -349,6 +349,47 @@ SofaFunk soll aus diesen Erfahrungen systematisch lernen, statt lediglich andere
 
 **Auslöser:** Bildübertragungen scheiterten bei aktivem VPN unter Windows im Desktop- und Webclient. Auf Android wurde eine Verbindung erst nach Anmeldung ohne VPN möglich; danach ließ sich das VPN wieder aktivieren. DNS-Varianten und die Reihenfolge des Sitzungsaufbaus wurden als mögliche Einflussfaktoren untersucht. Die Ursache ist nicht nachgewiesen.
 
+**Konkrete Gegenproben (eigener Erfahrungsbericht, 22.12.2026):**
+
+| Plattform / Konfiguration | Beobachtung |
+| --- | --- |
+| Windows, Discord-Desktop-App und Firefox-Webclient, Mullvad VPN aktiv mit DNS-Inhaltsfiltern | Bilderupload fehlgeschlagen (JPG/JPEG, PNG und WebP getestet) |
+| Windows, Mullvad VPN deaktiviert | Bilderupload funktioniert |
+| Windows, Mullvad VPN aktiv, sämtliche Mullvad-DNS-Inhaltsfilter deaktiviert | Bilderupload funktioniert |
+| Android, Mullvad VPN bereits beim Sitzungsaufbau aktiv | Verbindung/Anmeldung fehlgeschlagen |
+| Android, zunächst ohne VPN anmelden, anschließend VPN aktivieren | Bestehende Sitzung funktioniert weiter; Bilder/Screenshots konnten über Android gesendet werden |
+
+**Einordnung:** Die Gegenproben grenzen den Fehler ein, beweisen aber weder
+einen bestimmten DNS-Filter bzw. eine blockierte Domain noch einen Fehler in
+Cookies, Tokens, IP-Reputation oder serverseitiger Sitzungsvalidierung. Ob beide
+Plattformen dieselbe Ursache haben, bleibt offen. Der VPN-Anbieter und
+die DNS-Konfiguration allein sind kein Beleg dafür, welcher Dienst den Fehler
+verursacht. Das vorübergehende Abschalten von Schutzmaßnahmen ist lediglich
+ein beobachteter Workaround, keine akzeptable Standardlösung.
+
+**Zusätzliche Regressionstests (Q01/Q02/Q07):**
+
+- Netzwerk-Testmatrix mit Mullvad als konkretem Referenzfall erweitern:
+  VPN aus/an, DNS-Inhaltsfilter alle aus/alle an/einzeln aktiviert,
+  außerdem unterschiedliche VPN-Ausgangsserver bei sonst unveränderter
+  Konfiguration. Weitere VPN- und DNS-Anbieter nach Bedarf separat prüfen.
+- Frischen Sitzungsaufbau, Wiederverbindung, bestehende Sitzung, Token-Erneuerung
+  und IP-/DNS-Wechsel getrennt testen; legitime Sicherheitsprüfungen müssen
+  erhalten bleiben. Nicht aus einem funktionierenden laufenden Betrieb auf
+  einen funktionierenden Erstlogin schließen.
+- Nach Einführung des Dateitransfers JPG/JPEG, PNG und WebP sowie unterstützte
+  Nichtbild-Anhänge (z. B. TXT/ZIP) mit identischen Testdateien je Konfiguration
+  prüfen. Gültige Dateien unterhalb dokumentierter Größenlimits müssen bei
+  erreichbaren Diensten übertragen werden; Ablehnung oder Abbruch müssen
+  nachvollziehbar sein. Empfang, Dateigröße und Integrität verifizieren.
+- DNS-Auflösung, Verbindungs-/TLS-Fehler, HTTP-/API-Status (soweit vorhanden),
+  Authentifizierung sowie Transferzustand getrennt diagnostizieren,
+  ohne Geheimnisse zu protokollieren. Bei blockierten oder nicht erreichbaren
+  Endpunkten einen gezielten Fehler und sichere Abhilfemöglichkeiten anzeigen;
+  keine automatische Umgehung von DNS- oder VPN-Schutzmaßnahmen.
+
+**Allgemeine Produktanforderungen:**
+
 - VPN-Nutzung als regulären Betriebsfall behandeln; keine pauschale Abwertung eines Fehlerberichts aufgrund eines VPNs. Die Sicherheitsanforderungen bleiben bestehen. Kein Nutzer soll für eine normale Funktion ohne zwingenden Grund seine Privatsphäre oder Schutzmaßnahmen aufgeben müssen.
 - Sitzungsaufbau, Signalisierung, Medienkanäle und (spätere) Dateitransfers getrennt beobachten und diagnostizieren. Fehler in einem Kanal dürfen andere funktionsfähige Kanäle nicht unnötig unterbrechen.
 - Netzwerkwechsel, IP-Wechsel, IPv4/IPv6, WLAN/Mobilfunk, DNS-Varianten, geteilte VPN-Ausgangs-IP, restriktive NATs, direkte WebRTC-Verbindungen und TURN-Relay berücksichtigen. Einschränkungen verständlich und vorab dokumentieren.
