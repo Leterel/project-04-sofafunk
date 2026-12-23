@@ -338,3 +338,130 @@ Verbindungs-, Sicherheits- und Abbruchtests nicht regressieren.
 **Plattformen:** Die oben dokumentierten Ziele und Einschränkungen bleiben maßgeblich; keine pauschale Flutter-Migration oder zusätzliche Plattformfreigabe.
 
 **Website/Hosting:** Keine Homepage in den Repository-Metadaten eingetragen; bestehende Hosting-Angaben oben bleiben maßgeblich.
+
+## Qualitätsaddendum (23.12.2026): Aus realen Kommunikationserfahrungen lernen
+
+**Geltungsbereich:** Dieses Addendum konkretisiert die langfristige Produktvision anhand von 19 eigenen Supportvorgängen bei Discord aus 2025 und 2026. Wiederholte Meldungen desselben Fehlers wurden zusammengefasst. Die geschilderten Symptome und Supportverläufe sind Erfahrungsberichte, keine unabhängige Bestätigung der internen Ursachen oder eine repräsentative Bewertung aller Nutzer. Insbesondere Zusammenhänge zwischen VPN, Rate-Limits, Kontositzungen und Sicherheitsmechanismen sind nicht abschließend geklärt.
+
+SofaFunk soll aus diesen Erfahrungen systematisch lernen, statt lediglich andere Produkte zu kritisieren. Alle nachfolgenden Anforderungen sind Entwicklungs- und Abnahmeziele, **keine Behauptung, dass Version 0.1.4 diese bereits erfüllt**. Nicht vorhandene Funktionen (z. B. Konten, Nutzerverwaltung, Dateitransfer, mobile Apps, Abrechnung) werden erst bei ihrer jeweiligen Einführung an den Kriterien gemessen. Keine unnötige Erweiterung des aktuellen Zwei-Personen-Prototyps und kein Architekturwechsel allein aufgrund dieses Addendums.
+
+### Q01 · Netzwerke, VPN und Dateitransfer
+
+**Auslöser:** Bildübertragungen scheiterten bei aktivem VPN unter Windows im Desktop- und Webclient. Auf Android wurde eine Verbindung erst nach Anmeldung ohne VPN möglich; danach ließ sich das VPN wieder aktivieren. DNS-Varianten und die Reihenfolge des Sitzungsaufbaus wurden als mögliche Einflussfaktoren untersucht. Die Ursache ist nicht nachgewiesen.
+
+- VPN-Nutzung als regulären Betriebsfall behandeln; keine pauschale Abwertung eines Fehlerberichts aufgrund eines VPNs. Die Sicherheitsanforderungen bleiben bestehen. Kein Nutzer soll für eine normale Funktion ohne zwingenden Grund seine Privatsphäre oder Schutzmaßnahmen aufgeben müssen.
+- Sitzungsaufbau, Signalisierung, Medienkanäle und (spätere) Dateitransfers getrennt beobachten und diagnostizieren. Fehler in einem Kanal dürfen andere funktionsfähige Kanäle nicht unnötig unterbrechen.
+- Netzwerkwechsel, IP-Wechsel, IPv4/IPv6, WLAN/Mobilfunk, DNS-Varianten, geteilte VPN-Ausgangs-IP, restriktive NATs, direkte WebRTC-Verbindungen und TURN-Relay berücksichtigen. Einschränkungen verständlich und vorab dokumentieren.
+- Dateitransfer mit Status, Fortschritt, Abbruch, kontrolliertem Wiederholungsversuch, Größen-/Typgrenzen und Integritätsprüfung. Keine vorgetäuschten erfolgreichen Uploads oder unbeabsichtigten Duplikate. Bei Unterbrechung einen nachvollziehbaren Zustand behalten.
+- Keine automatische unsichere Ausweichverbindung außerhalb eines VPNs, keine heimliche Deaktivierung von Sicherheitsfunktionen.
+
+**Abnahme:** Für jede freigegebene Plattform die Kernfunktionen in einer dokumentierten Netzwerk-Testmatrix ohne VPN, mit VPN vor Anmeldung sowie nach Verbindungsaufbau aktiviert/deaktiviert prüfen. Zusätzlich WLAN-/Mobilfunkwechsel und erzwungenen Relay-Pfad prüfen, sofern die Plattform das unterstützt. Erfolgreicher Sitzungsaufbau und Transfers müssen am Empfänger verifiziert werden. Nicht erreichbare Dienste müssen einen korrekten Fehler statt einer Endlosschleife anzeigen. Kein Versprechen universeller VPN-Kompatibilität ohne Nachweis.
+
+### Q02 · Sitzungsstabilität und Authentifizierung
+
+**Auslöser:** Wiederholt gemeldete unerwartete Abmeldungen nach Blockier- und Stummschaltaktionen, teils gleichzeitig auf mehreren Geräten, mit gelegentlich beobachteter API-Ratenbegrenzung. Das Verhalten wurde auf mehreren Plattformen, Netzwerken und Geräten berichtet; ein kausaler Zusammenhang mit der Ratenbegrenzung bleibt offen.
+
+- Anwendungsaktionen (Blockieren, Stummschalten, Raumwechsel, Nachrichten, Transfers) strikt von Authentifizierung und Sicherheitsentscheidungen trennen.
+- Eine einzelne fehlgeschlagene Anfrage, Netzunterbrechung, Ratenbegrenzung oder abgelaufene Verbindung darf nicht automatisch als ungültige Kontoanmeldung interpretiert werden.
+- Abgelaufene oder widerrufene Zugangsdaten gezielt behandeln; legitime Sicherheitsereignisse müssen weiterhin eine erneute Authentifizierung oder globale Sitzungswiderrufung ermöglichen. Keine Abschwächung von Kontoschutz.
+- Bei zukünftigen Konten gerätebezogene Sitzungsverwaltung, ausdrücklich ausgelöstes Abmelden einzelner oder aller Geräte und verständliche Gründe für Sitzungsbeendigung vorsehen.
+- Wiederverbindung muss begrenzt, kontrolliert und nachvollziehbar sein; kein endloses Login-/Logout-Pingpong. Medienfreigaben dürfen nach Verbindungsabbruch nicht ohne gültige Nutzerentscheidung erneut starten.
+
+**Abnahme:** In einem kontrollierten Test mit mehreren gleichzeitig aktiven Sitzungen mindestens 100 sequenzielle Schutzaktionen sowie parallele Aktionen auf mehreren Testgeräten ausführen. Fehler, Zeitlimits und Ratenbegrenzungen gezielt simulieren. Kein unbeabsichtigter Sitzungsverlust; ausdrücklich autorisierter Widerruf und echte Authentifizierungsfehler müssen weiterhin korrekt wirken. Die Zahl 100 ist ein anfängliches Testziel, kein Produktionslimit.
+
+### Q03 · Rate-Limits, Missbrauchsschutz und Fehlersemantik
+
+- Ratenbegrenzungen nach Risiko, Aktion, Konto und Infrastruktur differenzieren; gemeinsame IP-Adressen und legitime Benutzung großer Räume berücksichtigen. Globale Notfallgrenzen nur begründet einsetzen.
+- Schutzaktionen gegenüber belästigenden Nutzern müssen auch bei hoher legitimer Nutzung praktikabel bleiben. Keine unbegrenzten Aktionen versprechen und Missbrauchsschutz nicht umgehen.
+- Bei zeitweiser Begrenzung verständlich mitteilen, welche Aktion betroffen ist und wann ein weiterer Versuch sinnvoll ist, soweit dies sicher möglich ist. Authentifizierungsfehler, fehlende Berechtigung, Ratenbegrenzung, Netzwerkfehler und interner Fehler unterscheiden.
+- Server und Client sollen begrenzte Warteschlangen, Backoff, Deduplizierung und idempotente Wiederholungen einsetzen, wo sinnvoll. Keine unkontrollierten Retry-Stürme; keine irreführende Aufforderung zur erneuten Anmeldung.
+- Öffentliche Dokumentation der für Nutzer relevanten Grenzen und ihrer Auswirkungen, ohne interne Sicherheitsdetails offenzulegen, die Missbrauch erleichtern.
+
+**Abnahme:** Testfälle für zulässige Serienaktionen, absichtliches Überschreiten konfigurierter Grenzen, konkurrierende Geräte, gemeinsame IP-Adressen und Erholung nach Ablauf der Sperre. Korrekte Rückmeldung, keine unbeabsichtigten doppelten Änderungen, kein grundloser Logout; andere zulässige Funktionen bleiben verfügbar, soweit sicher möglich.
+
+### Q04 · Persönliche Schutzfunktionen: Blockieren, Ignorieren, Stummschalten
+
+**Auslöser:** Blockieraktionen scheiterten in einem mobilen Browser mit einer Fehlermeldung zu Freundschaftsanfragen; Nutzer blieben ungesperrt. Lokale Stummschaltungen gingen nach einiger Zeit verloren. Blockieren und Stummschalten mussten getrennt ausgeführt werden. Für viele Nutzer fehlte ein effizienter Verwaltungsablauf.
+
+- Semantik eindeutig definieren: Blockieren begrenzt unerwünschte persönliche Interaktionen, Stummschalten unterdrückt lokal empfangene Audiosignale, Ignorieren bzw. Ausblenden steuert Sichtbarkeit und Benachrichtigungen. Lokale Schutzfunktionen sind keine globalen Moderatorenrechte.
+- Eine Option „Blockierte Nutzer automatisch stummschalten“ anbieten, sobald gemeinsame Sprachräume existieren; Schutzwirkung und Ausnahmen (etwa gemeinsame Gruppen) sichtbar erklären. Keine überraschenden Änderungen unabhängiger Einstellungen beim Entblockieren.
+- Blockierung erst als bestätigt anzeigen, wenn der maßgebliche Zustand erfolgreich gesetzt wurde. Bei Fehlern den tatsächlichen Zustand und einen geeigneten nächsten Schritt zeigen. Keine Fehlermeldungen einer fachfremden Aktion.
+- Schutzstatus dauerhaft und konsistent speichern; Mehrgeräteabgleich mit klarer Konfliktregel. Lokales Mute, Lautstärke, Block und Ignore nicht durch Raumwechsel, Neustart, Update oder Wiederverbindung unbeabsichtigt zurücksetzen. Zeitlich begrenzte Stummschaltung nur nach ausdrücklicher Auswahl.
+- Beim Eintritt in einen Raum gespeicherte Schutzregeln anwenden, bevor blockierte/stummgeschaltete Inhalte oder Audio abgespielt werden.
+- Zentral verwaltbare, durchsuchbare Schutzliste und bei ausreichendem Produktumfang Mehrfachauswahl mit gezieltem Blockieren/Entblockieren/Stummschalten, Vorschau, Bestätigung und nachvollziehbaren Einzelergebnissen. Keine irreversiblen Massenaktionen oder globalen Sperren aus einer lokalen Auswahl ableiten.
+
+**Abnahme:** Schutzaktionen auf jedem freigegebenen Client prüfen: Erfolg, Ablehnung, parallele Änderungen, Wiederholung, Raumwechsel, Gerätewechsel, Neustart, Update, Wiederverbindung und Offline-Synchronisation. Bei aktiviertem automatischem Mute darf von einem betroffenen blockierten Teilnehmer kein hörbares Audio durchkommen. Fehlgeschlagene Blockierungen dürfen nicht als erfolgreich erscheinen. Massenaktionen müssen Teilfehler pro Nutzer korrekt anzeigen und dürfen den angemeldeten Nutzer nicht grundlos abmelden.
+
+### Q05 · Plattformgleichheit, Touch-Bedienung und gespeicherte Präferenzen
+
+**Auslöser:** Eine Option, wiederholte Bestätigungen beim Sprachraumwechsel zu unterdrücken, war in mobilen Browsern per Touch nicht aktivierbar; Mausbedienung konnte teilweise funktionieren. Die native App war in diesem Fall nicht betroffen, bot aber nach Nutzerbericht andere benötigte Funktionen nicht an.
+
+- Eine öffentlich gepflegte Funktionsmatrix je Plattform, Client, Version und Eingabemethode führen: implementiert und geprüft, eingeschränkt, experimentell oder nicht unterstützt. Fehlende Funktionen nicht hinter pauschalen Plattformversprechen verstecken.
+- Alltagsabläufe mit Touch, Maus und Tastatur sowie relevanten Bedienhilfen gleichwertig gestalten. Bedienflächen, Fokus, Beschriftungen, Kontrast, Layout und responsive Ansichten prüfen. Desktop-Ansicht im mobilen Browser ist ein eigener Testfall, kein Ersatz für eine mobile Oberfläche.
+- Dialoge nur dann wiederholen, wenn nötig. Eine freiwillige „Nicht erneut fragen“-Präferenz muss tatsächlich umschaltbar, persistent und in den Einstellungen widerrufbar sein. Sicherheitskritische Bestätigungen dürfen nicht versehentlich dauerhaft ausgeschaltet werden.
+- Einstellungen ausdrücklich mit definiertem Geltungsbereich (Gerät, Konto, Raum) versehen. Speicherung, Migration und Fehlerzustände nachvollziehbar behandeln.
+- Regressionen auch in experimentellen Umgebungen erfassen und priorisieren; nicht unterstützte Umgebungen ehrlich kennzeichnen, ohne vorzutäuschen, ein reproduzierbares Symptom sei damit erklärt.
+
+**Abnahme:** Für freigegebene Kombinationen aus Betriebssystem, Client, Browser und Eingabegerät die Kernabläufe real ausführen, nicht nur visuell prüfen. Raumwechsel mit und ohne gespeicherte Präferenz wiederholt testen, einschließlich Reload, Neustart, Update und Rücksetzen. Eine mit Maus funktionierende Oberfläche besteht den mobilen Test erst nach erfolgreicher Touch-Bedienung.
+
+### Q06 · Audio: vollständige Kontrolle ohne überraschendes Ducking
+
+**Auslöser:** Unter Windows wurde während Anrufen ein unerwartetes Absenken oder Stummschalten anderer Anwendungen und des Desktop-Audios berichtet. Veränderungen schienen mit Sprachaktivität und Mikrofonaktionen anderer Teilnehmer zusammenzufallen. Eine genaue Ursache ist nicht bestätigt.
+
+- Keine ungefragte Absenkung fremder Anwendungen durch SofaFunk. Optionale Dämpfung (Ducking/Attenuation) nur mit klarer Einstellung; Standard für SofaFunk-eigene Dämpfung: aus. Verhalten des Betriebssystems separat diagnostizieren, nicht ungefragt verändern.
+- Mikrofon, Empfangslautstärke pro Teilnehmer, lokale Lautstärke, Systemaudio und ausgehende Bildschirmfreigabe als getrennte Signalwege behandeln, soweit die jeweilige Plattform dies ermöglicht.
+- Andere Teilnehmer dürfen keine lokalen Audioeinstellungen oder Aufnahmefreigaben eines Nutzers ohne dessen ausdrückliche Autorisierung ändern.
+- Signalverarbeitung (Echo- und Rauschunterdrückung, automatische Verstärkung, Pegel, Clipping, Routing, Codec, Bitrate, Sample-Rate und Kanalzahl) transparent machen, soweit die APIs diese Daten liefern. Verfügbare Messwerte von geschätzten Werten unterscheiden.
+- Zukünftige Musik-/HiFi-Profile und Systemaudio-Freigabe sollen unabhängig von Sprachoptimierung steuerbar sein. Bildschirm- und Tonfreigabe klar und getrennt anzeigen.
+
+**Abnahme:** Mit mindestens drei Teilnehmern testen: gleichzeitiges Sprechen, lokales und entferntes Mute, Wechsel der Audioquellen, Musik-/Systemaudio-Wiedergabe, Bildschirmfreigabe und Wiederverbindung. Bei deaktivierter SofaFunk-Dämpfung darf die Anwendung keine unbeabsichtigte Änderung fremder Audiostreams auslösen. OS-bedingte Einschränkungen belegen und dokumentieren. Tatsächliche Aufnahme und Wiedergabe mit Testsignalen verifizieren.
+
+### Q07 · Diagnose, Fehlermeldungen und Datenschutz
+
+- Fehlerbeschreibung muss die tatsächlich fehlgeschlagene Aktion, verständliche Ursache (falls bekannt), Auswirkung, mögliche Abhilfe und ggf. eine korrelierbare Diagnose-ID enthalten. Keine erfundenen Ursachen oder generischen Fehlermeldungen für andere Funktionen.
+- Für sporadische Fehler lokale, begrenzte Diagnosehistorie vorsehen: Zeitstempel, App-Version, Plattform, Ereignistyp, betroffene Komponente und technische Zustandswechsel. Unterstützung mehrerer Geräte durch pseudonyme Korrelations-IDs, soweit notwendig.
+- Optionale exportierbare Diagnosepakete mit Vorschau und Redaktion vorsehen. Keine Passwörter, Raumschlüssel, Session-Tokens, privaten Inhalte, vollständigen IP-Adressen oder Zahlungsdaten in öffentlich geteilten Logs. Keine heimliche Daueraufzeichnung oder erzwungene Bildschirmaufnahme.
+- Automatisierte Diagnosen und Supportantworten müssen Beobachtung, Vermutung, reproduzierten Befund, Workaround und verifizierte Behebung auseinanderhalten. Keine unnötigen Neuinstallationen, Löschungen oder Abschaltung von Sicherheitsfunktionen als Standardantwort.
+- Nutzerberichte und Anhänge vertraulich behandeln, Datenerhebung begrenzen, Aufbewahrung und Zugriff dokumentieren.
+
+**Abnahme:** Reproduzierbare Fehlersimulation und Test eines intermittierenden Ereignisses mit anschließender Diagnose. Prüfen, dass relevante Zustandswechsel korrelierbar sind und Geheimnisse in Exporten fehlen. Ein Nutzer soll einen Fehler melden können, ohne ihn im Voraus filmen zu müssen.
+
+### Q08 · Fehlerverfolgung, Engineering-Eskalation und Support mit Verantwortung
+
+**Auslöser:** Wiederholte Vorgänge wurden als gelöst markiert, obwohl weitere gleichartige Vorfälle gemeldet wurden. Weiterleitungen an interne Teams wurden bestätigt, aber ohne verfügbaren individuellen Fehlerstatus. Mehrfach wurden neue Formulare oder weitere Informationen angefordert, obwohl wesentliche Daten bereits vorlagen. Nicht jede Supportantwort war falsch: sinnvolle Rückfragen und ehrliche Abgrenzungen des Supportumfangs bleiben erwünscht.
+
+- Eine Meldung einmal erfassen und intern zwischen Support, Produktfeedback, Sicherheit und Engineering weiterleiten. Vorhandene Reproduktionsschritte, Plattformdaten, Anhänge, Gegenproben und bisherigen Verlauf übernehmen; kein Formular-Pingpong.
+- Wiederkehrende Meldungen einem kanonischen technischen Issue zuordnen und neue Vorfälle als zusätzliche Evidenz erfassen. Unterschiedliche Symptome nicht voreilig als dieselbe Ursache behandeln. Unpassende Kategorien intern korrigieren.
+- Supportstatus und technischer Fehlerstatus getrennt führen. Vorgesehene Zustände: eingegangen, in Triage, weitere Evidenz benötigt, reproduziert, in Arbeit, behoben (noch nicht geprüft), verifiziert, veröffentlicht; zusätzlich transparent begründete Zustände für Duplikate, nicht reproduzierbar, geplant oder nicht unterstützt. Administrative Schließung ist keine technische Behebung.
+- Offene Fehler nach Priorität und Auswirkung bearbeiten. Sicherheits-/Schutzprobleme, Datenverlust, ungewollte Freigaben und unerwartete Kontoverluste besonders ernst nehmen. Keine unrealistischen ETAs; Status, bekannte Einschränkungen und Workarounds kommunizieren, soweit Datenschutz und Sicherheit es zulassen.
+- Nachweis einer Behebung durch reproduzierbaren Test, zugeordneten Commit/PR und getestetes Release; Rückfälle erneut öffnen oder demselben Issue zuordnen.
+- KI darf helfen, Fälle zusammenzufassen, fehlende Fakten zu erkennen, relevante Diagnosen vorzuschlagen und Reproduktionspläne zu erstellen. KI-Einsatz transparent kennzeichnen. Kein automatisches Schließen allein wegen einer KI-Antwort; bei komplexen, wiederkehrenden, sicherheitskritischen oder fehlklassifizierten Problemen muss ein realistischer Eskalationsweg zu einem menschlich verantwortlichen Maintainer existieren.
+- Support soll den gesamten verfügbaren Kontext verstehen und neue Fragen zielgerichtet begründen. Weder ein menschlicher Name noch ein Bot-Label ist ein Qualitätsnachweis. Ein Verweis auf eine Hilfe-Seite, eine Richtlinie oder einen Workaround ist nicht automatisch eine Lösung.
+- Qualität anhand reproduzierter und verifiziert behobener Defekte, Wiedereröffnungen, Wiederholungsaufwand für Betroffene, Zeit bis zur qualifizierten Triage und Transparenz messen, nicht allein anhand der Zahl geschlossener Tickets. Ziele realistisch an Teamkapazität anpassen.
+- Öffentlicher Issue-Tracker für nicht vertrauliche Probleme, vertraulicher Kanal für Sicherheitslücken und personenbezogene Daten. Keine Veröffentlichung privater Supporttickets oder unredigierter Anhänge.
+
+**Abnahme:** Einen fiktiven wiederkehrenden, plattformübergreifenden Fehler durch Support, Triage, Engineering, Regressionstest und Release verfolgen. Nachweis, dass kein Kontext verloren geht, keine identischen Pflichtdaten nochmals eingegeben werden müssen, eine Weiterleitung nicht fälschlich als Fix gilt und der Fehler bei erneutem Auftreten wieder verfolgt wird. Keine erfundenen Referenzen oder Statusmeldungen.
+
+### Q09 · Ehrliche Preise, Testphasen, Zahlungsautorisierungen und Erstattungen
+
+**Auslöser:** Bei einem als kostenlos dargestellten Testabo wurde eine vorübergehende Kleinbetragsautorisierung beobachtet. Der Support erklärte, dass die Autorisierung storniert bzw. rückgängig gemacht worden sei und kein Geld eingezogen werde. Die Produktanforderung betrifft insbesondere die Transparenz vor der Zustimmung, nicht die Behauptung eines unrechtmäßigen Zahlungsvorgangs.
+
+- Preis, Währung, Abrechnungsintervall, Testdauer, Verlängerungstermin, Folgekosten, Kündigung und Erstattungsbedingungen vor dem Abschluss verständlich anzeigen.
+- Falls eine Zahlungsmethode vorübergehend autorisiert werden muss, Betrag, Zweck, erwartete Freigabe und Unterschied zwischen Reservierung und tatsächlich eingezogener Zahlung vor der Zustimmung offenlegen. Ein als kostenfrei beworbener Test darf keine überraschenden Kosten oder nicht erklärte Reservierungen verursachen.
+- Kündigung und Erstattungsanfrage ohne unnötige Hürden ermöglichen. Bestätigung, Status und Referenz liefern. Reservierung, Zahlung, Storno und Rückerstattung klar unterscheiden; niemals eine nicht verifizierte Erstattung versprechen.
+- Keine Dark Patterns, künstliche Verschlechterung grundlegender Sicherheit oder Zuverlässigkeit, versteckte Gebühren oder irreführende Countdown- und Upgrade-Mechanismen. Freemium gemäß bestehender Vision; Abrechnung erst nach Bedarf implementieren.
+
+**Abnahme:** Vor Einführung bezahlter Angebote dokumentierte Sandbox-Tests für kostenloses Testen, Autorisierung, Freigabe, fehlgeschlagene Zahlung, ausdrückliche Verlängerungszustimmung, Kündigung, Erstattung und doppelte Zahlungsereignisse. Anzeigen und tatsächlichen Transaktionsstatus abgleichen; keine echten Zahlungen für automatisierte Tests.
+
+### Q10 · Qualitätsnachweis und Release-Gates
+
+- Jede aktive Anforderung erhält eine stabile ID (Q01–Q10, bei Bedarf Unter-IDs), Zuständigkeit, Priorität, Plattformumfang, Testfälle und einen nachvollziehbaren Status. Ein Eintrag in dieser README allein ist kein Implementierungsnachweis.
+- Neue Fehlerberichte nach Auswirkung priorisieren: zuerst Sicherheit, Nutzerkontrolle und Daten-/Sitzungsintegrität, danach Kernkommunikation, Zuverlässigkeit und Bedienbarkeit; kosmetische Erweiterungen nachrangig.
+- Für jedes Feature vor Freigabe positive, negative, Grenzwert-, Integrations- und Regressionstests definieren. Intermittierende Fehler mit wiederholten Durchläufen, Last, konkurrierenden Aktionen und Fehler-Injektion prüfen. Synthetische Tests und reale Geräte-/Netzwerktests separat dokumentieren.
+- Keine Freigabe eines betroffenen Features, wenn dessen kritische Schutz- oder Integritätskriterien fehlschlagen. Nicht getestete Plattformen als solche kennzeichnen; bekannte nichtkritische Einschränkungen mit Begründung, Workaround und Verfolgungsreferenz offenlegen.
+- Testergebnisse an tatsächlich geprüfte Version, Build, Umgebung und Zeitpunkt binden. Keine nachträgliche Umdeutung von fehlenden Tests in bestandene Tests. Bestehende WebRTC-, Verbindungs- und Freigabe-Abbruchtests erhalten.
+- Zunächst auf den bestehenden Zwei-Personen-Prototyp anwenden: Verbindungszustände, Abbruch, Rejoin, Netzwerk-/VPN-Matrix, Diagnose, Audioisolation und Ton-/Video-Übertragung. Danach Anforderungen für zukünftige Konten, Gruppenräume, Moderation, Dateitransfers, mobile Clients und Abrechnung schrittweise aktivieren.
+
+**Definition of Done:** Implementiert, gegen dokumentierte Akzeptanzkriterien getestet, bekannte Grenzen offengelegt, Regressionen geprüft und für die beanspruchte Plattform nachweislich freigegeben. Eine Absichtserklärung, ein KI-generierter Codevorschlag oder ein geschlossenes Issue genügen nicht.
+
+**Leitsatz:** Schlechte Produkt- und Supporterfahrungen werden in konkrete Anforderungen, überprüfbare Tests und nachvollziehbare Verbesserungen übersetzt. SofaFunk misst sich an der eigenen Umsetzung, nicht daran, wie schlecht andere Produkte bewertet werden.
